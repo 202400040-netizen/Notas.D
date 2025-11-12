@@ -1,0 +1,40 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-buttons slot="start">
+      <ion-button (click)="saveAndExit()">
+        <ion-icon slot="icon-only" name="arrow-back"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+    <ion-title>
+      {{ isEditing ? 'Editar Nota' : 'Nueva Nota' }}
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="saveNote()" [strong]="true">
+        <ion-icon slot="icon-only" name="save"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <div class="note-editor">
+    <ion-item>
+      <ion-input
+        #titleInput
+        placeholder="Título"
+        [value]="note.title"
+        (ionInput)="onTitleChange($event)"
+        class="title-input">
+      </ion-input>
+    </ion-item>
+
+    <ion-textarea
+      #contentInput
+      placeholder="Comienza a escribir..."
+      [value]="note.content"
+      (ionInput)="onContentChange($event)"
+      autoGrow="true"
+      class="content-textarea">
+    </ion-textarea>
+  </div>
+</ion-content>

@@ -1,0 +1,116 @@
+<ion-header [translucent]="true">
+  <ion-toolbar color="primary">
+    <ion-title>
+      Mis Notas
+    </ion-title>
+    <ion-buttons slot="end">
+      <ion-button (click)="createNote()">
+        <ion-icon slot="icon-only" name="add"></ion-icon>
+      </ion-button>
+    </ion-buttons>
+  </ion-toolbar>
+
+  <ion-toolbar>
+    <ion-searchbar
+      placeholder="Buscar notas..."
+      [debounce]="500"
+      (ionInput)="onSearchChange($event)">
+    </ion-searchbar>
+  </ion-toolbar>
+</ion-header>
+
+<ion-content [fullscreen]="true">
+  <ion-refresher slot="fixed" (ionRefresh)="loadNotes($event)">
+    <ion-refresher-content></ion-refresher-content>
+  </ion-refresher>
+
+  <div *ngIf="isLoading" class="loading-container">
+    <ion-spinner></ion-spinner>
+    <p>Cargando notas...</p>
+  </div>
+
+  <div *ngIf="!isLoading">
+    <!-- Notas fijadas -->
+    <ion-list *ngIf="pinnedNotes.length > 0">
+      <ion-list-header>
+        <ion-label>Fijadas</ion-label>
+      </ion-list-header>
+      <ion-item-sliding *ngFor="let note of pinnedNotes" #slidingItem>
+        <ion-item (click)="viewNote(note)" [detail]="true">
+          <ion-icon 
+            name="pin" 
+            slot="start" 
+            color="warning"
+            (click)="togglePin(note); $event.stopPropagation()">
+          </ion-icon>
+          <ion-label>
+            <h2>{{ note.title }}</h2>
+            <p>{{ note.content | slice:0:100 }}{{ note.content.length > 100 ? '...' : '' }}</p>
+            <p class="note-meta">
+              <small>{{ note.updatedAt | date:'short' }}</small>
+            </p>
+          </ion-label>
+        </ion-item>
+
+        <ion-item-options side="end">
+          <ion-item-option color="warning" (click)="togglePin(note)">
+            <ion-icon slot="icon-only" name="pin-outline"></ion-icon>
+          </ion-item-option>
+          <ion-item-option color="primary" (click)="editNote(note, slidingItem)">
+            <ion-icon slot="icon-only" name="pencil"></ion-icon>
+          </ion-item-option>
+          <ion-item-option color="danger" (click)="deleteNote(note, slidingItem)">
+            <ion-icon slot="icon-only" name="trash"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    </ion-list>
+
+    <!-- Otras notas -->
+    <ion-list>
+      <ion-list-header *ngIf="pinnedNotes.length > 0">
+        <ion-label>Otras notas</ion-label>
+      </ion-list-header>
+      
+      <ion-item-sliding *ngFor="let note of unpinnedNotes" #slidingItem>
+        <ion-item (click)="viewNote(note)" [detail]="true">
+          <ion-label>
+            <h2>{{ note.title }}</h2>
+            <p>{{ note.content | slice:0:100 }}{{ note.content.length > 100 ? '...' : '' }}</p>
+            <p class="note-meta">
+              <small>{{ note.updatedAt | date:'short' }}</small>
+            </p>
+          </ion-label>
+        </ion-item>
+
+        <ion-item-options side="end">
+          <ion-item-option color="warning" (click)="togglePin(note)">
+            <ion-icon slot="icon-only" name="pin-outline"></ion-icon>
+          </ion-item-option>
+          <ion-item-option color="primary" (click)="editNote(note, slidingItem)">
+            <ion-icon slot="icon-only" name="pencil"></ion-icon>
+          </ion-item-option>
+          <ion-item-option color="danger" (click)="deleteNote(note, slidingItem)">
+            <ion-icon slot="icon-only" name="trash"></ion-icon>
+          </ion-item-option>
+        </ion-item-options>
+      </ion-item-sliding>
+    </ion-list>
+
+    <!-- Estado vacío -->
+    <div *ngIf="filteredNotes.length === 0" class="empty-state">
+      <ion-icon name="document-text-outline" size="large"></ion-icon>
+      <h3>No hay notas</h3>
+      <p>Crea tu primera nota haciendo clic en el botón +</p>
+      <ion-button (click)="createNote()" fill="solid">
+        Crear Nota
+      </ion-button>
+    </div>
+  </div>
+
+  <ion-fab vertical="bottom" horizontal="end" slot="fixed">
+    <ion-fab-button (click)="createNote()">
+      <ion-icon name="add"></ion-icon>
+    </ion-fab-button>
+  </ion-fab>
+</ion-content>
